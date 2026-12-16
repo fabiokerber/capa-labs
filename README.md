@@ -79,5 +79,5 @@ capa-labs/
 ├── 03-workflows/           01 fundamentos · 02 params/outputs · 03 fan-out/in · 04 templates/cron/retry · 05 artifacts · 06 ci/cd com steps · 07 controle, limites e recursos
 ├── 04-events/              01 webhook→workflow · 02 calendar/filtros/conditions · 03 pulsar · 04 eventbus/auth/submit-from
 ├── 05-integracao/          desenho do fluxo completo
-└── scripts/                set-repo.sh · validar-alpine.sh (confere o Alpine, só leitura)
+└── scripts/                verificar.sh (ambiente pronto para o lab?) · set-repo.sh · validar-alpine.sh (confere o Alpine, só leitura)
 ```

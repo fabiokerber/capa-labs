@@ -19,6 +19,8 @@ Esta página reúne tudo sobre o ambiente de laboratório: **como a VM foi prepa
 
 ## 2. Preparação do ambiente: todos os comandos, em ordem
 
+> **Esta VM já está preparada.** Esta seção serve para recriar a VM do zero ou para consulta; **não rode estes passos de novo** só para fazer os labs. Para conferir se o ambiente está pronto antes de um lab, use `sh scripts/verificar.sh` (seção 7).
+
 **Atenção:** esta sequência foi reconstruída a partir do guia "Lab CAPA — VM Alpine no VirtualBox" e dos scripts de `00-preparacao`. Ela não é o seu histórico real. Se você fez algo à mão que não está aqui, rode `history | tail -300` na VM, **apague senhas e tokens** e cole no chat que eu acrescento.
 
 ### 2.1 VirtualBox (no notebook, com a VM desligada)
@@ -221,6 +223,19 @@ git push
 Se o `git status` responder `not a git repository`, você não está na raiz do repositório. Se listar outros ficheiros, pare e veja o que foi extraído no lugar errado: `tar tzf ../capa-labs-delta.tar.gz` mostra os 4 caminhos que o `tar` cria, e só esses podem ser removidos do lugar errado. O `.tar.gz` pode ser apagado depois do commit.
 
 ## 7. Validar na sua VM Alpine
+
+### 7.0 Conferir se está pronto para o próximo lab (rápido)
+
+```bash
+cd ~/vscode/lab-manifests/capa-labs-repo
+sh scripts/verificar.sh              # base + Argo CD
+sh scripts/verificar.sh workflows    # depois de instalar o Workflows (idem rollouts, events)
+sh scripts/verificar.sh tudo         # mostra tudo e o que ainda não está instalado
+```
+
+Só lê. Termina com **PRONTO** ou **NAO PRONTO** e diz o que falta. A aba Labs mostra o comando certo em cada lab, no quadro "O ambiente está pronto?".
+
+### 7.1 Validação completa do Alpine
 
 O `scripts/validar-alpine.sh` só **lê**: usa uma pasta temporária e não altera o cluster nem o repositório. Na raiz do repositório:
 
