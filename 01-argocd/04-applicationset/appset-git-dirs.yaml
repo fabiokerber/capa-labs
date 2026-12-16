@@ -6,7 +6,7 @@ metadata:
 spec:
   generators:
   - git:
-      repoURL: REPO_URL_PLACEHOLDER
+      repoURL: https://github.com/fabiokerber/capa-labs.git
       revision: HEAD
       directories:
       - path: 01-argocd/03-helm-kustomize/kustomize/overlays/*
@@ -16,7 +16,7 @@ spec:
     spec:
       project: lab-project
       source:
-        repoURL: REPO_URL_PLACEHOLDER
+        repoURL: https://github.com/fabiokerber/capa-labs.git
         targetRevision: HEAD
         path: '{{path}}'
       destination:

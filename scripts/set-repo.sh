@@ -17,7 +17,9 @@ esac
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-FILES="$(grep -rl 'REPO_URL_PLACEHOLDER' --include='*.yaml' --include='*.md' . || true)"
+# find + grep -l (o grep do BusyBox/Alpine não tem --include)
+FILES="$(find . -name '*.yaml' -type f ! -path './.git/*' ! -path './scripts/*' \
+  -exec grep -l 'REPO_URL_PLACEHOLDER' {} + 2>/dev/null || true)"
 if [ -z "$FILES" ]; then
   echo "Nenhum REPO_URL_PLACEHOLDER encontrado (já foi substituído?)."
   exit 0

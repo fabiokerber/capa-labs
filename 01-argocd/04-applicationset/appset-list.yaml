@@ -15,7 +15,7 @@ spec:
     spec:
       project: lab-project
       source:
-        repoURL: REPO_URL_PLACEHOLDER
+        repoURL: https://github.com/fabiokerber/capa-labs.git
         targetRevision: HEAD
         path: '01-argocd/03-helm-kustomize/kustomize/overlays/{{env}}'
       destination:

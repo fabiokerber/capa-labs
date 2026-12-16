@@ -12,7 +12,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: REPO_URL_PLACEHOLDER
+    repoURL: https://github.com/fabiokerber/capa-labs.git
     targetRevision: HEAD
     path: 01-argocd/07-notifications/manifests-ok     # depois troque para manifests-quebrado
   destination:

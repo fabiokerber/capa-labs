@@ -6,7 +6,7 @@ metadata:
 spec:
   project: restrito
   source:
-    repoURL: REPO_URL_PLACEHOLDER
+    repoURL: https://github.com/fabiokerber/capa-labs.git
     targetRevision: HEAD
     path: 01-argocd/12-appproject-restricoes-e-settings/manifests
     directory:

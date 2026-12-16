@@ -6,7 +6,7 @@ metadata:
 spec:
   description: Projeto de estudo com restrições (lab 12)
   sourceRepos:                       # de quais repositórios as apps do projeto podem ler
-  - REPO_URL_PLACEHOLDER
+  - https://github.com/fabiokerber/capa-labs.git
   destinations:                      # para onde podem implantar (cluster + namespace)
   - server: https://kubernetes.default.svc
     namespace: restrito-*
