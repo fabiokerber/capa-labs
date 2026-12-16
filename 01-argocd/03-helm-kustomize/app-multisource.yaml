@@ -1,0 +1,24 @@
+# Múltiplas fontes: o chart vem de um caminho e o arquivo de values de OUTRA fonte (referenciada por "ref").
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: helm-multisource
+  namespace: argocd
+spec:
+  project: default
+  sources:                          # "sources" (plural) em vez de "source"
+  - repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: HEAD
+    path: 01-argocd/03-helm-kustomize/helm-chart
+    helm:
+      valueFiles:
+      - $vals/01-argocd/03-helm-kustomize/values-prod.yaml   # $<ref>/caminho dentro da outra fonte
+  - repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: HEAD
+    ref: vals                       # nome para referenciar esta fonte (não gera manifestos)
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: helm-multi
+  syncPolicy:
+    syncOptions:
+    - CreateNamespace=true

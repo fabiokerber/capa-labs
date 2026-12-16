@@ -1,0 +1,37 @@
+# Experiment: ReplicaSets efêmeros (baseline x canary) por um tempo, com análise, sem tocar no Rollout.
+apiVersion: argoproj.io/v1alpha1
+kind: Experiment
+metadata:
+  name: av-experimento
+spec:
+  duration: 1m
+  templates:
+  - name: baseline
+    replicas: 1
+    selector:
+      matchLabels: {app: av-exp, variante: baseline}
+    template:
+      metadata:
+        labels: {app: av-exp, variante: baseline}
+      spec:
+        containers:
+        - name: demo
+          image: argoproj/rollouts-demo:blue
+          resources:
+            requests: {cpu: 5m, memory: 32Mi}
+  - name: canary
+    replicas: 1
+    selector:
+      matchLabels: {app: av-exp, variante: canary}
+    template:
+      metadata:
+        labels: {app: av-exp, variante: canary}
+      spec:
+        containers:
+        - name: demo
+          image: argoproj/rollouts-demo:yellow
+          resources:
+            requests: {cpu: 5m, memory: 32Mi}
+  analyses:
+  - name: score
+    templateName: score-check

@@ -1,0 +1,61 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: fanout-fanin-
+  namespace: argo
+spec:
+  entrypoint: pipeline
+  templates:
+  - name: pipeline
+    parallelism: 2                           # no máximo 2 pods deste template em paralelo
+    dag:
+      tasks:
+      - name: gerar-lista
+        template: gerar
+      - name: processar                      # FAN-OUT: um pod por item
+        dependencies: [gerar-lista]
+        template: processar-item
+        arguments:
+          parameters:
+          - name: item
+            value: "{{item}}"
+        withParam: "{{tasks.gerar-lista.outputs.result}}"
+      - name: consolidar                     # FAN-IN: recebe todos os outputs
+        dependencies: [processar]
+        template: consolidar
+        arguments:
+          parameters:
+          - name: resultados
+            value: "{{tasks.processar.outputs.parameters}}"
+
+  - name: gerar
+    script:
+      image: alpine:3.20
+      command: [sh]
+      source: |
+        echo '["a","b","c","d","e"]'
+
+  - name: processar-item
+    inputs:
+      parameters:
+      - name: item
+    script:
+      image: alpine:3.20
+      command: [sh]
+      source: |
+        sleep 5
+        echo "item-{{inputs.parameters.item}}-ok" > /tmp/saida.txt
+    outputs:
+      parameters:
+      - name: resultado
+        valueFrom:
+          path: /tmp/saida.txt
+
+  - name: consolidar
+    inputs:
+      parameters:
+      - name: resultados
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["echo 'resultados agregados:'; echo '{{inputs.parameters.resultados}}'"]

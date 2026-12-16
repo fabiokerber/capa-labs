@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: restrito-app
+  namespace: argocd
+spec:
+  project: restrito
+  source:
+    repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: HEAD
+    path: 01-argocd/12-appproject-restricoes-e-settings/manifests
+    directory:
+      recurse: false        # padrão: só os arquivos da raiz; mude para true para incluir manifests/sub
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: restrito-app   # crie antes: kubectl create ns restrito-app

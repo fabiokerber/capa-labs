@@ -1,0 +1,14 @@
+# SÓ REFERÊNCIA — não aplique no lab: com signatureKeys o sync FALHA para commits sem assinatura GPG válida.
+# Passos reais: argocd gpg add --from <arquivo-chave-publica>   e depois listar o keyID aqui.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: assinado
+  namespace: argocd
+spec:
+  sourceRepos: ['*']
+  destinations:
+  - server: https://kubernetes.default.svc
+    namespace: '*'
+  signatureKeys:
+  - keyID: 4AEE18F83AFDEB23        # ID de exemplo

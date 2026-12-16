@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+metadata:
+  name: pulsar
+  namespace: argo-events
+spec:
+  pulsar:
+    example:                                   # evento 1 (igual ao PDF): corpo chega em base64
+      url: pulsar://pulsar.argo-events.svc:6650
+      topics:
+      - test
+      type: exclusive                          # tipo de assinatura: exclusive | shared | failover | key_shared
+    json:                                      # evento 2 (extra): corpo JSON legível
+      url: pulsar://pulsar.argo-events.svc:6650
+      topics:
+      - test-json
+      type: exclusive
+      jsonBody: true                           # trata o corpo como JSON (a mensagem PRECISA ser JSON válido)

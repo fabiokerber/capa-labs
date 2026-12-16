@@ -1,0 +1,10 @@
+# Simula um recurso "gerado por ferramenta": nunca deve poluir o status do app nem ser apagado.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opcoes-gerado
+  annotations:
+    argocd.argoproj.io/compare-options: IgnoreExtraneous   # não conta para o status Synced/OutOfSync
+    argocd.argoproj.io/sync-options: Prune=false           # não é apagado no prune
+data:
+  origem: "gerado"

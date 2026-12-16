@@ -1,0 +1,21 @@
+# Retry com expression e backoff (submeta com: argo submit)
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: retry-expr-
+  namespace: argo
+spec:
+  entrypoint: tenta
+  templates:
+  - name: tenta
+    retryStrategy:
+      limit: "4"
+      expression: asInt(lastRetry.exitCode) > 1   # repete só se o código de saída for maior que 1
+      backoff:
+        duration: "5s"                # espera inicial
+        factor: "2"                   # multiplica a espera a cada tentativa
+        maxDuration: "1m"             # teto do tempo total de tentativas
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["echo tentativa; exit 2"]

@@ -1,0 +1,57 @@
+# Pulsar "standalone" para teste (NÃO é produção). Namespace argo-events, como no PDF (Lab 6.2).
+# Se a tag da imagem não existir no seu Docker Hub, use a tag do repositório do curso.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pulsar
+  namespace: argo-events
+  labels:
+    app: pulsar
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pulsar
+  template:
+    metadata:
+      labels:
+        app: pulsar
+    spec:
+      containers:
+      - name: pulsar
+        image: apachepulsar/pulsar:3.3.3
+        command: ["bin/pulsar", "standalone"]
+        env:
+        - name: PULSAR_MEM                 # limita o consumo na VM de 10 GB
+          value: "-Xms256m -Xmx512m -XX:MaxDirectMemorySize=256m"
+        ports:
+        - containerPort: 6650              # protocolo binário (o EventSource usa esta)
+        - containerPort: 8080              # admin HTTP
+        resources:
+          requests:
+            cpu: 100m
+            memory: 768Mi
+          limits:
+            memory: 1536Mi
+        volumeMounts:
+        - name: datadir
+          mountPath: /pulsar/data
+      volumes:
+      - name: datadir
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pulsar
+  namespace: argo-events
+spec:
+  selector:
+    app: pulsar
+  ports:
+  - name: pulsar
+    port: 6650
+    targetPort: 6650
+  - name: http
+    port: 8080
+    targetPort: 8080

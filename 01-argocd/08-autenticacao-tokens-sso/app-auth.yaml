@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: auth-alvo
+  namespace: argocd
+spec:
+  project: auth-lab
+  source:
+    repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: HEAD
+    path: 01-argocd/07-notifications/manifests-ok
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: auth-lab-app
+  syncPolicy:
+    syncOptions:
+    - CreateNamespace=true

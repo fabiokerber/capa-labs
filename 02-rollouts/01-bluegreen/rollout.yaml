@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: bg-demo
+spec:
+  replicas: 2
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: bg-demo
+  strategy:
+    blueGreen:
+      activeService: bg-active          # recebe o tráfego "de produção"
+      previewService: bg-preview        # aponta para a versão nova antes da promoção
+      autoPromotionEnabled: false       # exige `kubectl argo rollouts promote`
+      scaleDownDelaySeconds: 30         # tempo que a versão antiga continua viva após a promoção (padrão: 30)
+  template:
+    metadata:
+      labels:
+        app: bg-demo
+    spec:
+      containers:
+      - name: rollouts-demo
+        image: argoproj/rollouts-demo:blue
+        ports:
+        - containerPort: 8080
+          name: http
+        resources:
+          requests:
+            cpu: 5m
+            memory: 32Mi

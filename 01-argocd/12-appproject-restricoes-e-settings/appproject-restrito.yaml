@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: restrito
+  namespace: argocd
+spec:
+  description: Projeto de estudo com restrições (lab 12)
+  sourceRepos:                       # de quais repositórios as apps do projeto podem ler
+  - REPO_URL_PLACEHOLDER
+  destinations:                      # para onde podem implantar (cluster + namespace)
+  - server: https://kubernetes.default.svc
+    namespace: restrito-*
+  clusterResourceWhitelist:          # recursos de ESCOPO DE CLUSTER permitidos (negados por padrão fora do projeto default)
+  - group: ''
+    kind: Namespace
+  namespaceResourceBlacklist:        # recursos de namespace PROIBIDOS
+  - group: ''
+    kind: ResourceQuota
+  orphanedResources:                 # avisa sobre recursos no namespace que nenhuma app do projeto gerencia
+    warn: true
+  syncWindows:                       # janelas de sync (deny bloqueia o sync automático dentro da janela)
+  - kind: deny
+    schedule: '0 3 * * *'            # formato cron, no fuso UTC por padrão
+    duration: 1h
+    applications: ['*']
+    manualSync: false                # false = nem o sync manual é permitido na janela

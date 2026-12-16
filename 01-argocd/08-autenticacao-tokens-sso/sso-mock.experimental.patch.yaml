@@ -1,0 +1,12 @@
+# EXPERIMENTAL: conector de teste do Dex (mockCallback), que "loga" um usuário fictício sem IdP real.
+# Não está na documentação do Argo CD; a existência desse tipo no Dex empacotado precisa ser confirmada
+# na sua versão. Se o argocd-dex-server não subir, remova o dex.config e use o exemplo do GitHub.
+#   kubectl -n argocd patch cm argocd-cm --type merge --patch-file sso-mock.experimental.patch.yaml
+#   kubectl -n argocd rollout restart deploy/argocd-dex-server deploy/argocd-server
+data:
+  url: https://192.168.56.105:30443
+  dex.config: |
+    connectors:
+    - type: mockCallback
+      id: mock
+      name: Usuario de teste

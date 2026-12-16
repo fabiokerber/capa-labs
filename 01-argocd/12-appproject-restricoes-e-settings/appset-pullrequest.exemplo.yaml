@@ -1,0 +1,36 @@
+# SÓ REFERÊNCIA: precisa de um repositório no GitHub com PRs abertos e (opcionalmente) um token.
+# Cria uma Application para cada PR aberto com o label "preview" (ambiente de teste por PR).
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: previews
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+  - pullRequest:
+      requeueAfterSeconds: 1800        # intervalo de consulta à API (padrão: 30 min)
+      github:
+        owner: SEU_USUARIO
+        repo: capa-labs
+        labels:
+        - preview
+        tokenRef:                      # opcional; sem token vale o limite anônimo, só repositório público
+          secretName: github-token
+          key: token
+  template:
+    metadata:
+      name: 'preview-{{.number}}'
+    spec:
+      project: default
+      source:
+        repoURL: REPO_URL_PLACEHOLDER
+        targetRevision: '{{.head_sha}}'
+        path: 01-argocd/12-appproject-restricoes-e-settings/manifests-appset
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'preview-{{.number}}'
+      syncPolicy:
+        syncOptions:
+        - CreateNamespace=true

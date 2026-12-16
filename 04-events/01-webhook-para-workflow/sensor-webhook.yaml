@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: webhook-sensor
+spec:
+  template:
+    serviceAccountName: operate-workflow-sa     # SA com permissão de criar Workflows no namespace argo
+  dependencies:
+  - name: test-dep                              # nome da dependência (referenciado nos parameters)
+    eventSourceName: webhook                    # metadata.name do EventSource
+    eventName: example                          # chave do evento dentro do EventSource
+  triggers:
+  - template:
+      name: webhook-workflow-trigger
+      k8s:
+        operation: create
+        source:
+          resource:
+            apiVersion: argoproj.io/v1alpha1
+            kind: Workflow
+            metadata:
+              generateName: webhook-
+              namespace: argo                   # onde o controller do Workflows observa
+            spec:
+              entrypoint: print-message
+              arguments:
+                parameters:
+                - name: message
+                  value: placeholder            # será sobrescrito pelo evento
+              templates:
+              - name: print-message
+                inputs:
+                  parameters:
+                  - name: message
+                container:
+                  image: busybox:1.36
+                  command: [echo]
+                  args: ["{{inputs.parameters.message}}"]
+        parameters:
+        - src:
+            dependencyName: test-dep
+            dataKey: body.message               # campo do JSON enviado no POST
+          dest: spec.arguments.parameters.0.value

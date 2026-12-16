@@ -1,0 +1,39 @@
+# Passo 1 gera um arquivo e o publica como OUTPUT artifact; passo 2 o recebe como INPUT artifact.
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: artifact-basico-
+  namespace: argo
+spec:
+  entrypoint: main
+  templates:
+  - name: main
+    steps:
+    - - name: gerar
+        template: gera-arquivo
+    - - name: consumir
+        template: le-arquivo
+        arguments:
+          artifacts:
+          - name: relatorio
+            from: "{{steps.gerar.outputs.artifacts.relatorio}}"
+
+  - name: gera-arquivo
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["echo 'linha 1' > /tmp/relatorio.txt; echo 'linha 2' >> /tmp/relatorio.txt; cat /tmp/relatorio.txt"]
+    outputs:
+      artifacts:
+      - name: relatorio
+        path: /tmp/relatorio.txt        # por padrão vai compactado (tar+gzip)
+
+  - name: le-arquivo
+    inputs:
+      artifacts:
+      - name: relatorio
+        path: /tmp/entrada.txt          # onde o arquivo aparece dentro do container
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["echo 'conteúdo recebido:'; cat /tmp/entrada.txt"]

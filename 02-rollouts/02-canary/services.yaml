@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ca-root          # NÃO é referenciado pelo Rollout: seleciona TODOS os pods (stable + canary) => simula o "tráfego real" dividido por réplicas
+spec:
+  selector:
+    app: ca-demo
+  ports:
+  - port: 80
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ca-stable
+spec:
+  selector:
+    app: ca-demo
+  ports:
+  - port: 80
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ca-canary
+spec:
+  selector:
+    app: ca-demo
+  ports:
+  - port: 80
+    targetPort: 8080

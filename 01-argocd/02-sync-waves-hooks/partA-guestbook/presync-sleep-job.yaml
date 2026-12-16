@@ -1,0 +1,16 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: presync-sleep
+  annotations:
+    argocd.argoproj.io/hook: PreSync                       # roda ANTES de qualquer recurso da fase Sync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded   # apaga o Job quando terminar com sucesso
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: sleep
+        image: busybox:1.36
+        command: ["sh", "-c", "echo 'PreSync: iniciando'; sleep 20; echo 'PreSync: terminou'"]

@@ -1,0 +1,5 @@
+# Contas locais deste lab (somam-se à conta "developer" do lab 05, se ela existir).
+#   kubectl -n argocd patch cm argocd-cm --type merge --patch-file argocd-cm-contas.patch.yaml
+data:
+  accounts.ci-bot: apiKey            # robô: só gera token de API, não faz login na UI
+  accounts.ops: login                # pessoa: login na UI/CLI (será administradora pelo RBAC)

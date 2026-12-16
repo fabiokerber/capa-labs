@@ -1,0 +1,11 @@
+# Padrões e limites do CONTROLLER (não são campos de um Workflow). Aplicar com:
+#   kubectl -n argo patch cm workflow-controller-configmap --type merge --patch-file controller-configmap.patch.yaml
+#   kubectl -n argo rollout restart deploy workflow-controller
+data:
+  parallelism: "10"                   # Workflows executando ao mesmo tempo no cluster inteiro
+  namespaceParallelism: "3"           # ... por namespace
+  workflowDefaults: |                 # valores aplicados a TODO Workflow criado (o Workflow pode sobrescrever)
+    spec:
+      ttlStrategy:
+        secondsAfterCompletion: 3600
+      activeDeadlineSeconds: 7200

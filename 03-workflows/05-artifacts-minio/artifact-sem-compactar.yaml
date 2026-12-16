@@ -1,0 +1,43 @@
+# archive.none: o arquivo é salvo "cru" (sem tar.gz), ótimo para ver direto na UI do MinIO/Argo.
+# Também mostra um artifact opcional e um artifact de entrada vindo de HTTP.
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: artifact-raw-
+  namespace: argo
+spec:
+  entrypoint: main
+  templates:
+  - name: main
+    steps:
+    - - name: gerar
+        template: gera
+    - - name: baixar-http
+        template: mostra-http
+
+  - name: gera
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["echo '{\"ok\": true}' > /tmp/resultado.json"]
+    outputs:
+      artifacts:
+      - name: resultado
+        path: /tmp/resultado.json
+        archive:
+          none: {}                      # sem tar+gzip
+      - name: nao-existe
+        path: /tmp/nao-existe.txt
+        optional: true                  # sem erro se o arquivo não for criado
+
+  - name: mostra-http
+    inputs:
+      artifacts:
+      - name: readme
+        path: /tmp/readme.md
+        http:
+          url: https://raw.githubusercontent.com/argoproj/argo-workflows/main/README.md
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["head -n 5 /tmp/readme.md"]

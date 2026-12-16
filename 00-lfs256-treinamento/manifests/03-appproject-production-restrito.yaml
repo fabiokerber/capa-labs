@@ -1,0 +1,16 @@
+# Versão mais próxima do que se faz em produção: repo específico, só Namespace como recurso de cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: production-restrito
+  namespace: argocd
+spec:
+  description: Production applications (restrito)
+  sourceRepos:
+  - https://github.com/argoproj/argocd-example-apps.git
+  destinations:
+  - namespace: production
+    server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+  - group: ''
+    kind: Namespace

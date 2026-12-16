@@ -1,0 +1,42 @@
+# Filtros adicionais: data com número e comparador, expr, time e operadores lógicos.
+# Reaproveita o EventSource "webhook" (evento "example") do lab 04.01. O trigger só imprime no log do Sensor.
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: filtro-avancado
+spec:
+  template:
+    serviceAccountName: operate-workflow-sa
+  dependencies:
+  - name: pedido
+    eventSourceName: webhook
+    eventName: example
+    filtersLogicalOperator: and      # como os DIFERENTES tipos de filtro se combinam (and é o padrão; or também existe)
+    filters:
+      dataLogicalOperator: and       # como os itens de "data" se combinam
+      data:
+      - path: body.valor
+        type: number                 # tipos: string, number, bool
+        comparator: ">="             # >=  >  =  !=  <  <=  (padrão: igualdade)
+        value:
+        - "100"                      # números entram como texto e são lidos como float
+      - path: body.env
+        type: string
+        value:
+        - "prod|hom"                 # em strings, o valor é uma EXPRESSÃO REGULAR
+      exprLogicalOperator: and       # como os itens de "exprs" se combinam
+      exprs:
+      - expr: qtd * preco > 500      # expressão sobre campos do payload
+        fields:
+        - name: qtd
+          path: body.qtd
+        - name: preco
+          path: body.preco
+      time:                          # só aceita eventos dentro desta janela do dia (UTC por padrão)
+        start: "00:00:00"
+        stop: "23:59:59"
+  triggers:
+  - template:
+      name: log-trigger
+      log:
+        intervalSeconds: 1

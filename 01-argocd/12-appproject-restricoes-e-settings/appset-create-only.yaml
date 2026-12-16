@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: politica
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+  - list:
+      elements:
+      - env: dev
+      - env: prod
+  syncPolicy:
+    applicationsSync: create-only        # só CRIA Applications; nunca altera nem apaga (outros: create-update, create-delete, sync)
+    preserveResourcesOnDeletion: true    # apagar o ApplicationSet não apaga os recursos implantados
+  template:
+    metadata:
+      name: 'politica-{{.env}}'
+    spec:
+      project: default
+      source:
+        repoURL: REPO_URL_PLACEHOLDER
+        targetRevision: HEAD
+        path: 01-argocd/12-appproject-restricoes-e-settings/manifests-appset
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'politica-{{.env}}'
+      syncPolicy:
+        syncOptions:
+        - CreateNamespace=true

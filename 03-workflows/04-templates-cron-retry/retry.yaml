@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: retry-
+  namespace: argo
+spec:
+  entrypoint: instavel
+  templates:
+  - name: instavel
+    retryStrategy:
+      limit: "4"                       # até 4 retentativas
+      retryPolicy: OnFailure
+      backoff:
+        duration: "5s"                 # espera inicial
+        factor: "2"                    # dobra a cada tentativa (5s, 10s, 20s...)
+        maxDuration: "2m"
+    script:
+      image: alpine:3.20
+      command: [sh]
+      source: |
+        echo "tentativa número {{retries}}"
+        # falha nas tentativas 0 e 1; passa a partir da 2
+        [ "{{retries}}" -ge 2 ]

@@ -1,0 +1,18 @@
+# Application = a instância que você quer implantar: de onde vêm os manifestos (source) e para onde vão (destination).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: guestbook-lfs
+  namespace: argocd            # Applications vivem no namespace do Argo CD
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/argoproj/argocd-example-apps.git
+    targetRevision: HEAD
+    path: guestbook
+  destination:                  # atenção: destination fica DENTRO de spec (mesmo nível de source)
+    server: https://kubernetes.default.svc
+    namespace: guestbook-lfs
+  syncPolicy:
+    syncOptions:
+    - CreateNamespace=true

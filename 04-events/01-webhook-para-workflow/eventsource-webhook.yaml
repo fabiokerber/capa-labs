@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+metadata:
+  name: webhook
+spec:
+  service:                       # cria o Service webhook-eventsource-svc
+    ports:
+    - port: 12000
+      targetPort: 12000
+  webhook:
+    example:                     # nome do EVENTO (usado em eventName no Sensor)
+      port: "12000"
+      endpoint: /example
+      method: POST
+    approve:                     # segundo evento, usado no lab 02 (mesma porta, outro endpoint)
+      port: "12000"
+      endpoint: /approve
+      method: POST

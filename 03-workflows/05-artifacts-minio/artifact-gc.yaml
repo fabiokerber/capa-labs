@@ -1,0 +1,21 @@
+# artifactGC: apaga os artifacts do repositório quando o Workflow é apagado.
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: artifact-gc-
+  namespace: argo
+spec:
+  entrypoint: gera
+  artifactGC:
+    strategy: OnWorkflowDeletion        # ou OnWorkflowCompletion
+    serviceAccountName: default
+  templates:
+  - name: gera
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["echo dados > /tmp/dados.txt"]
+    outputs:
+      artifacts:
+      - name: dados
+        path: /tmp/dados.txt

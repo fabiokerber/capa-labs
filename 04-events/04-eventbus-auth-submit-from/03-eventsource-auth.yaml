@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+metadata:
+  name: webhook-auth
+  namespace: argo-events
+spec:
+  eventBusName: prod-bus            # sem isto o EventSource procura o EventBus chamado "default"
+  service:
+    ports:
+    - port: 12001
+      targetPort: 12001
+  webhook:
+    secure:                         # nome do evento (eventName no Sensor)
+      port: "12001"
+      endpoint: /secure
+      method: POST
+      authSecret:                   # exige o cabeçalho Authorization com o token deste Secret
+        name: webhook-token
+        key: token

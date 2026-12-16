@@ -1,0 +1,8 @@
+# Este tipo está na namespaceResourceBlacklist do projeto: o sync deve ser REJEITADO para este recurso.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: cota-proibida
+spec:
+  hard:
+    pods: "10"

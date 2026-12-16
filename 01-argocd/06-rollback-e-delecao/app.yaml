@@ -1,0 +1,18 @@
+# Application SEM finalizer e SEM sync automática (necessário para o rollback funcionar).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rollback-lab
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: HEAD
+    path: 01-argocd/06-rollback-e-delecao/manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rollback-lab
+  syncPolicy:
+    syncOptions:
+    - CreateNamespace=true

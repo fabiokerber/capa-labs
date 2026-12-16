@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: hello-
+  namespace: argo
+spec:
+  entrypoint: say-hello
+  templates:
+  - name: say-hello
+    container:
+      image: busybox:1.36
+      command: [echo]
+      args: ["olá do Argo Workflows"]

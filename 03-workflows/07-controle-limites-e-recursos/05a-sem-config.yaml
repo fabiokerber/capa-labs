@@ -1,0 +1,8 @@
+# Mutex e semáforo: limitam execuções simultâneas. Submeta 3 vezes e veja os Workflows ESPERANDO a vez.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sem-config
+  namespace: argo
+data:
+  workflow: "2"                       # até 2 Workflows ao mesmo tempo usando este semáforo

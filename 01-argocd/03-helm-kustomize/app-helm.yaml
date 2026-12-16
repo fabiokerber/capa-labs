@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: helm-demo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: HEAD
+    path: 01-argocd/03-helm-kustomize/helm-chart
+    helm:
+      parameters:
+      - name: replicaCount
+        value: "2"
+      valuesObject:
+        message: "olá do Argo CD"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: helm-demo
+  syncPolicy:
+    automated: {}
+    syncOptions:
+    - CreateNamespace=true

@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-app
+  namespace: waves-demo
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"   # aplicação: só depois do redis estar Healthy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shop-app
+  template:
+    metadata:
+      labels:
+        app: shop-app
+    spec:
+      containers:
+      - name: shop-app
+        image: redis:7-alpine           # usamos o redis-cli como "aplicação" que depende do banco
+        envFrom:
+        - configMapRef:
+            name: shop-config
+        command: ["sh", "-c"]
+        args:
+        - |
+          echo "shop-app iniciando (modo=$SHOP_MODE), banco=$REDIS_HOST"
+          redis-cli -h "$REDIS_HOST" ping || exit 1
+          while true; do redis-cli -h "$REDIS_HOST" ping; sleep 10; done
+        readinessProbe:
+          exec:
+            command: ["sh", "-c", "redis-cli -h $REDIS_HOST ping | grep -q PONG"]
+          initialDelaySeconds: 3
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi

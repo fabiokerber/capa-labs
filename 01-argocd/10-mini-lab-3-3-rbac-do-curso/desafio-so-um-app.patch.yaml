@@ -1,0 +1,7 @@
+# DESAFIO: o developer só pode sincronizar o app "example-app" do projeto default.
+# Substitui o policy.csv inteiro (aplique DEPOIS de ter feito o passo normal do lab).
+data:
+  policy.csv: |
+    p, role:example-only, applications, sync, default/example-app, allow
+    g, developer, role:example-only
+  policy.default: role:readonly

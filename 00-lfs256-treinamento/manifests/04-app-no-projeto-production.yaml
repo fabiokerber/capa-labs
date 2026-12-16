@@ -1,0 +1,16 @@
+# Application no projeto "production" com destino FORA do que o projeto permite (namespace guestbook-lfs).
+# Esperado: erro dizendo que o destino não é permitido no projeto. Troque o namespace para "production" e funciona.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: guestbook-prod
+  namespace: argocd
+spec:
+  project: production
+  source:
+    repoURL: https://github.com/argoproj/argocd-example-apps.git
+    targetRevision: HEAD
+    path: guestbook
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: guestbook-lfs      # proibido pelo AppProject; mude para: production

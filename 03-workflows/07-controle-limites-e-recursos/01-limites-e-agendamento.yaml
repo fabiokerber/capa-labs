@@ -1,0 +1,55 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: limites-
+  namespace: argo
+spec:
+  entrypoint: main
+  activeDeadlineSeconds: 120          # limite de duração do Workflow INTEIRO (depois disso é encerrado)
+  ttlStrategy:                        # apaga o objeto Workflow depois de terminado (não apaga pods; isso é do podGC)
+    secondsAfterCompletion: 300
+    secondsAfterSuccess: 120
+    secondsAfterFailure: 600
+  podGC:
+    strategy: OnPodSuccess            # apaga cada pod assim que ele termina com sucesso
+  podMetadata:                        # labels/annotations em TODOS os pods do Workflow
+    labels:
+      estudo: capa
+    annotations:
+      origem: lab-07
+  parallelism: 2                      # no máximo 2 pods ao mesmo tempo neste Workflow
+  templates:
+  - name: main
+    steps:
+    - - name: curto
+        template: sleep-curto
+    - - name: agendado
+        template: com-agendamento
+  - name: sleep-curto
+    activeDeadlineSeconds: 30         # limite de duração SÓ deste passo
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["sleep 5; echo ok"]
+  - name: com-agendamento
+    nodeSelector:                     # onde o pod pode rodar (campos de nível de template)
+      kubernetes.io/os: linux
+    tolerations:
+    - key: estudo
+      operator: Exists
+      effect: NoSchedule
+    affinity:
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 1
+          preference:
+            matchExpressions:
+            - key: kubernetes.io/os
+              operator: In
+              values: [linux]
+    schedulerName: default-scheduler
+    podSpecPatch: '{"containers":[{"name":"main","resources":{"limits":{"memory":"64Mi","cpu":"100m"}}}]}'   # remenda o spec do pod (aqui, limites no container "main")
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["echo pod=$HOSTNAME; sleep 3"]

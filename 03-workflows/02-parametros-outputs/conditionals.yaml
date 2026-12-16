@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: conditionals-
+  namespace: argo
+spec:
+  entrypoint: main
+  arguments:
+    parameters:
+    - name: numero
+      value: "7"
+  templates:
+  - name: main
+    steps:
+    - - name: classificar
+        template: par-ou-impar
+        arguments:
+          parameters:
+          - name: num
+            value: "{{workflow.parameters.numero}}"
+    - - name: msg-par
+        template: imprimir
+        when: "{{steps.classificar.outputs.result}} == par"
+        arguments:
+          parameters: [{name: msg, value: "o número é PAR"}]
+      - name: msg-impar
+        template: imprimir
+        when: "{{steps.classificar.outputs.result}} == impar"
+        arguments:
+          parameters: [{name: msg, value: "o número é ÍMPAR"}]
+
+  - name: par-ou-impar
+    inputs:
+      parameters:
+      - name: num
+    script:
+      image: alpine:3.20
+      command: [sh]
+      source: |
+        if [ $(({{inputs.parameters.num}} % 2)) -eq 0 ]; then echo par; else echo impar; fi
+
+  - name: imprimir
+    inputs:
+      parameters:
+      - name: msg
+    container:
+      image: busybox:1.36
+      command: [echo]
+      args: ["{{inputs.parameters.msg}}"]

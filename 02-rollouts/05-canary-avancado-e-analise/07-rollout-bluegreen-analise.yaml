@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: av-bg
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: av-bg
+  strategy:
+    blueGreen:
+      activeService: av-bg-active
+      previewService: av-bg-preview
+      previewReplicaCount: 1              # o preview sobe só com 1 réplica até a promoção
+      scaleDownDelaySeconds: 30           # o ReplicaSet antigo continua vivo 30 s depois da troca (rollback rápido)
+      scaleDownDelayRevisionLimit: 1      # quantos ReplicaSets antigos ficam escalados (os demais descem)
+      abortScaleDownDelaySeconds: 20      # após um ABORT, o ReplicaSet novo desce em 20 s (0 = nunca desce)
+      prePromotionAnalysis:               # roda ANTES da troca; se falhar, a troca não acontece
+        templates:
+        - templateName: score-check
+      postPromotionAnalysis:              # roda DEPOIS da troca; se falhar, volta para a versão anterior
+        templates:
+        - templateName: score-check
+  template:
+    metadata:
+      labels:
+        app: av-bg
+    spec:
+      containers:
+      - name: rollouts-demo
+        image: argoproj/rollouts-demo:blue
+        ports:
+        - containerPort: 8080
+        resources:
+          requests: {cpu: 5m, memory: 32Mi}

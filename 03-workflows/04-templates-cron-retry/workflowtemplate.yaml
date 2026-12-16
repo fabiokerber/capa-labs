@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: ola-template
+  namespace: argo
+spec:
+  entrypoint: ola
+  arguments:
+    parameters:
+    - name: nome
+      value: "mundo"
+  templates:
+  - name: ola
+    inputs:
+      parameters:
+      - name: nome
+    container:
+      image: busybox:1.36
+      command: [echo]
+      args: ["olá, {{inputs.parameters.nome}} (vindo de um WorkflowTemplate)"]

@@ -1,0 +1,20 @@
+# Parâmetro com lista fechada de opções: na UI do Argo Server vira um menu suspenso ao submeter.
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: ambiente-enum
+  namespace: argo
+spec:
+  entrypoint: main
+  arguments:
+    parameters:
+    - name: ambiente
+      value: dev
+      enum: [dev, hom, prod]           # só estes valores são aceitos
+      description: "Ambiente de destino"
+  templates:
+  - name: main
+    container:
+      image: busybox:1.36
+      command: [echo]
+      args: ["implantando em {{workflow.parameters.ambiente}}"]

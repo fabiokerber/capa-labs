@@ -1,0 +1,11 @@
+# Um EventBus com nome DIFERENTE de "default". Quem quiser usá-lo precisa declarar eventBusName: prod-bus.
+apiVersion: argoproj.io/v1alpha1
+kind: EventBus
+metadata:
+  name: prod-bus
+  namespace: argo-events
+spec:
+  nats:
+    native:
+      replicas: 3            # mínimo exigido pelo NATS nativo
+      auth: token            # "none" ou "token"

@@ -1,0 +1,37 @@
+# Mutex e semáforo: limitam execuções simultâneas. Submeta 3 vezes e veja os Workflows ESPERANDO a vez.
+# O semáforo usa o ConfigMap de 05a-sem-config.yaml (aplique-o antes).
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: mutex-
+  namespace: argo
+spec:
+  entrypoint: main
+  synchronization:
+    mutexes:                          # só UM Workflow por vez com este nome de mutex
+    - name: lab-mutex
+  templates:
+  - name: main
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["echo tenho o mutex; sleep 20"]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: semaforo-
+  namespace: argo
+spec:
+  entrypoint: main
+  synchronization:
+    semaphores:                       # no máximo N (valor da chave "workflow") ao mesmo tempo
+    - configMapKeyRef:
+        name: sem-config
+        key: workflow
+  templates:
+  - name: main
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["echo tenho uma vaga; sleep 20"]

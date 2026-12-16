@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: CronWorkflow
+metadata:
+  name: hello-cron
+  namespace: argo
+spec:
+  schedules:                           # lista de expressões cron (no v4 o campo singular `schedule` não existe mais)
+  - "*/2 * * * *"                       # a cada 2 minutos
+  timezone: "Europe/Lisbon"
+  concurrencyPolicy: Forbid            # não sobrepor execuções
+  startingDeadlineSeconds: 60
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  workflowSpec:
+    entrypoint: ola
+    templates:
+    - name: ola
+      container:
+        image: busybox:1.36
+        command: [sh, -c]
+        args: ["echo \"executado pelo CronWorkflow em $(date)\""]

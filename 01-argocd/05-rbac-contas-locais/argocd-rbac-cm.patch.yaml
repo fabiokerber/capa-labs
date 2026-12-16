@@ -1,0 +1,8 @@
+# Papel "synconly": só pode sincronizar Applications (em qualquer projeto/app: */*).
+# Aplicar com:
+#   kubectl -n argocd patch cm argocd-rbac-cm --type merge --patch-file argocd-rbac-cm.patch.yaml
+data:
+  policy.csv: |
+    p, role:synconly, applications, sync, */*, allow
+    g, developer, role:synconly
+  policy.default: role:readonly      # todo usuário autenticado ganha, NO MÍNIMO, este papel

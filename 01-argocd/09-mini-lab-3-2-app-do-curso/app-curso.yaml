@@ -1,0 +1,22 @@
+# Application equivalente ao "+ New App" da UI (Lab 3.2 do curso).
+# ATENÇÃO: aponta para o SEU FORK de lftraining/LFS256-code (não para o repositório capa-labs).
+# Troque o texto abaixo, por exemplo:
+#   sed -i 's|FORK_LFS256_PLACEHOLDER|https://github.com/SEU_USUARIO/LFS256-code.git|' app-curso.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: example-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: FORK_LFS256_PLACEHOLDER
+    targetRevision: HEAD
+    path: argocd/example-app
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: example-app          # o curso usa "default"; aqui um namespace próprio facilita a limpeza
+  syncPolicy:
+    syncOptions:
+    - CreateNamespace=true          # = caixa "Auto-Create Namespace" da UI
+    # Sem "automated": o app nasce em sync MANUAL (OutOfSync até você clicar em Sync).

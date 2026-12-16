@@ -1,0 +1,21 @@
+# AppProject com um papel (role) para automação e um grupo de SSO mapeado a esse papel.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: auth-lab
+  namespace: argocd
+spec:
+  description: Projeto do lab 08 (autenticação e tokens)
+  sourceRepos:
+  - '*'
+  destinations:
+  - server: https://kubernetes.default.svc
+    namespace: auth-lab-app
+  roles:
+  - name: deployer
+    description: Pode ver e sincronizar apenas as apps deste projeto
+    policies:
+    - p, proj:auth-lab:deployer, applications, get, auth-lab/*, allow
+    - p, proj:auth-lab:deployer, applications, sync, auth-lab/*, allow
+    groups:
+    - auth-devs                       # grupo vindo do SSO (claim "groups") ganha este papel

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-config
+  namespace: waves-demo
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"   # configuração antes de banco e aplicação
+data:
+  REDIS_HOST: redis
+  SHOP_MODE: lab

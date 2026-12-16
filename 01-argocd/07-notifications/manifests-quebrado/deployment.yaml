@@ -1,0 +1,19 @@
+# Manifesto inválido de propósito: réplicas negativas são rejeitadas pela API do Kubernetes,
+# então o sync FALHA e dispara o trigger lab-on-sync-failed.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notif-quebrado
+spec:
+  replicas: -1
+  selector:
+    matchLabels:
+      app: notif-quebrado
+  template:
+    metadata:
+      labels:
+        app: notif-quebrado
+    spec:
+      containers:
+      - name: web
+        image: nginx:1.25-alpine

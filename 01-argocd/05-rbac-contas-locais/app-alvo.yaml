@@ -1,0 +1,18 @@
+# Application simples para testar as permissões do usuário "developer".
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rbac-alvo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: HEAD
+    path: 01-argocd/01-gitops-basico/manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rbac-alvo
+  syncPolicy:
+    syncOptions:
+    - CreateNamespace=true

@@ -1,0 +1,42 @@
+# Pipeline CI/CD didático: build -> test -> deploy (equivale a workflow-ci.yaml do Lab 4.3 do PDF).
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: python-app-
+  namespace: argo
+spec:
+  entrypoint: python-app
+  templates:
+  - name: python-app
+    steps:                       # cada "- -" é uma etapa; etapas rodam em sequência
+    - - name: build
+        template: build
+    - - name: test
+        template: test
+    - - name: deploy
+        template: deploy
+
+  - name: build
+    container:
+      image: python:3.11-alpine
+      command: [python]
+      args: ["-c", "print('build')"]
+
+  - name: test
+    container:
+      image: python:3.11-alpine
+      command: [python]
+      args: ["-m", "unittest", "discover", "-s", "/app/tests"]
+      volumeMounts:
+      - name: test-volume
+        mountPath: /app/tests
+    volumes:                     # "volumes" é campo do TEMPLATE (irmão de "container")
+    - name: test-volume
+      configMap:
+        name: ci-tests
+
+  - name: deploy
+    container:
+      image: python:3.11-alpine
+      command: [python]
+      args: ["-c", "print('deploy')"]

@@ -1,0 +1,15 @@
+# WorkflowTemplate do Lab 4.2 do PDF oficial (equivale a dag-workflow-template.yaml).
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: echo-template
+  namespace: argo
+spec:
+  templates:
+  - name: echo
+    inputs:
+      parameters:
+      - name: message
+    container:
+      image: busybox:1.36
+      command: [echo, "{{inputs.parameters.message}}"]

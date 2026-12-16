@@ -1,0 +1,34 @@
+# EXEMPLO DE REFERÊNCIA (não aplicar sem um OAuth App do GitHub): SSO via Dex com o conector GitHub.
+# 1) O "url" do Argo CD é obrigatório para SSO e deve ser o endereço que o navegador usa.
+# 2) O segredo do cliente NÃO vai no ConfigMap: fica no Secret argocd-secret e é citado com $.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+data:
+  url: https://192.168.56.105:30443
+  dex.config: |
+    connectors:
+    - type: github
+      id: github
+      name: GitHub
+      config:
+        clientID: <ID do OAuth App>
+        clientSecret: $dex.github.clientSecret      # lido de argocd-secret (chave dex.github.clientSecret)
+        orgs:
+        - name: <sua-organizacao>
+---
+# Chave no Secret (valor real fica fora do Git):
+#   kubectl -n argocd patch secret argocd-secret --type merge -p '{"stringData":{"dex.github.clientSecret":"<segredo>"}}'
+#
+# RBAC para o grupo vindo do SSO (grupos do GitHub aparecem como "org:time"):
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+data:
+  scopes: '[groups, email]'            # quais claims do token entram na avaliação do RBAC
+  policy.csv: |
+    g, <sua-organizacao>:<time>, role:readonly

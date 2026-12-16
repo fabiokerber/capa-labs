@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: opcoes-web
+spec:
+  selector: {app: opcoes-web}
+  ports:
+  - port: 80
+    targetPort: 80

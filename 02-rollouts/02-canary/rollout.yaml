@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: ca-demo
+spec:
+  replicas: 5
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: ca-demo
+  strategy:
+    canary:
+      stableService: ca-stable
+      canaryService: ca-canary
+      steps:
+      - setWeight: 20          # 20% de 5 réplicas = 1 pod canary (sem traffic router, peso ≈ réplicas)
+      - pause: {}              # pausa indefinida: exige `kubectl argo rollouts promote`
+      - setWeight: 60
+      - pause:
+          duration: 30s
+      # após o último step o canary assume 100%
+  template:
+    metadata:
+      labels:
+        app: ca-demo
+    spec:
+      containers:
+      - name: rollouts-demo
+        image: argoproj/rollouts-demo:blue
+        ports:
+        - containerPort: 8080
+          name: http
+        resources:
+          requests:
+            cpu: 5m
+            memory: 32Mi

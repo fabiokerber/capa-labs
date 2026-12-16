@@ -1,0 +1,21 @@
+# Rollout que REFERENCIA o Deployment (sem bloco "template" próprio).
+# Sem "scaleDown", o Deployment continua com 3 réplicas: você terá 6 pods até zerá-lo à mão.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: nginx-rollout
+  namespace: rollouts-lab
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx-deployment          # deve casar com os pods do Deployment
+  workloadRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: nginx-deployment
+  strategy:
+    canary:
+      steps:
+      - setWeight: 20
+      - pause: {duration: 10s}

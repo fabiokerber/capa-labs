@@ -1,0 +1,23 @@
+# Application que ASSINA os triggers. A assinatura é feita por ANOTAÇÃO:
+#   notifications.argoproj.io/subscribe.<trigger>.<serviço>: <destinatários separados por ;>
+# Para o serviço webhook não há destinatário, por isso o valor é "".
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: notif-lab
+  namespace: argocd
+  annotations:
+    notifications.argoproj.io/subscribe.lab-on-sync-succeeded.lab-receiver: ""
+    notifications.argoproj.io/subscribe.lab-on-sync-failed.lab-receiver: ""
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: HEAD
+    path: 01-argocd/07-notifications/manifests-ok     # depois troque para manifests-quebrado
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: notif-lab-app
+  syncPolicy:
+    syncOptions:
+    - CreateNamespace=true

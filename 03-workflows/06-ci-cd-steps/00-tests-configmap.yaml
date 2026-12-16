@@ -1,0 +1,23 @@
+# Os testes ficam num ConfigMap, em vez do hostPath /path/to/tests do PDF (que não existe no nó).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ci-tests
+  namespace: argo
+data:
+  test_app.py: |
+    import unittest
+
+    def soma(a, b):
+        return a + b
+
+    class TestApp(unittest.TestCase):
+        def test_soma(self):
+            self.assertEqual(soma(2, 3), 5)
+
+        # Descomente para ver o pipeline PARAR no passo "test":
+        # def test_quebrado(self):
+        #     self.assertEqual(soma(2, 2), 5)
+
+    if __name__ == "__main__":
+        unittest.main()

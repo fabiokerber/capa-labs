@@ -1,0 +1,5 @@
+# Cria a conta local "developer" (só pode fazer login; sem tokens de API).
+# Aplicar com:
+#   kubectl -n argocd patch cm argocd-cm --type merge --patch-file argocd-cm-developer.patch.yaml
+data:
+  accounts.developer: login          # capacidades possíveis: login, apiKey (ou "apiKey, login")

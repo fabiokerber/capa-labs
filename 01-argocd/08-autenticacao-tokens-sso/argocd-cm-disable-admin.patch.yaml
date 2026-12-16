@@ -1,0 +1,6 @@
+# SÓ aplique depois de confirmar que a conta "ops" loga e é admin (role:admin).
+#   kubectl -n argocd patch cm argocd-cm --type merge --patch-file argocd-cm-disable-admin.patch.yaml
+# Para desfazer (com acesso ao kubectl):
+#   kubectl -n argocd patch cm argocd-cm --type merge -p '{"data":{"admin.enabled":"true"}}'
+data:
+  admin.enabled: "false"

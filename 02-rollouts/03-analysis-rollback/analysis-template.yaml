@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: http-check
+spec:
+  args:
+  - name: svc                       # nome do Service a testar (o do canary)
+  metrics:
+  - name: http-200
+    interval: 15s                   # uma medição a cada 15 s
+    count: 3                        # 3 medições no total
+    failureLimit: 0                 # nenhuma falha tolerada
+    provider:
+      job:
+        spec:
+          backoffLimit: 0
+          template:
+            spec:
+              restartPolicy: Never
+              containers:
+              - name: check
+                image: curlimages/curl:8.10.1
+                command: ["sh", "-c"]
+                args:
+                - |
+                  fail=0
+                  for i in $(seq 1 20); do
+                    code=$(curl -s -o /dev/null -w '%{http_code}' http://{{args.svc}}/color)
+                    [ "$code" = "200" ] || fail=$((fail+1))
+                  done
+                  echo "requisições com erro: $fail de 20"
+                  [ "$fail" -eq 0 ]

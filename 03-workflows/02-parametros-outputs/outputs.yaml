@@ -1,0 +1,46 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: outputs-
+  namespace: argo
+spec:
+  entrypoint: main
+  templates:
+  - name: main
+    steps:
+    - - name: gerar
+        template: gerar-valor
+    - - name: usar-result
+        template: imprimir
+        arguments:
+          parameters:
+          - name: msg
+            value: "stdout do step anterior: {{steps.gerar.outputs.result}}"
+      - name: usar-arquivo
+        template: imprimir
+        arguments:
+          parameters:
+          - name: msg
+            value: "arquivo do step anterior: {{steps.gerar.outputs.parameters.valor}}"
+
+  - name: gerar-valor
+    script:                                  # template "script": o código fica inline
+      image: alpine:3.20
+      command: [sh]
+      source: |
+        echo "quarenta-e-dois"               # stdout => outputs.result
+        echo "42" > /tmp/valor.txt           # arquivo => outputs.parameters
+    outputs:
+      parameters:
+      - name: valor
+        valueFrom:
+          path: /tmp/valor.txt
+
+  - name: imprimir
+    inputs:
+      parameters:
+      - name: msg
+    container:
+      image: busybox:1.36
+      command: [echo]
+      args: ["{{inputs.parameters.msg}}"]

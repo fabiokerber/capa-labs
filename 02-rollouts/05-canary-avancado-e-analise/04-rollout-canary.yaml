@@ -1,0 +1,51 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: av-canary
+spec:
+  replicas: 4
+  revisionHistoryLimit: 2
+  progressDeadlineSeconds: 120        # tempo máximo sem progresso (padrão 600)
+  progressDeadlineAbort: true         # ao estourar o prazo, ABORTA o rollout automaticamente
+  selector:
+    matchLabels:
+      app: av-canary
+  strategy:
+    canary:
+      stableService: av-stable
+      canaryService: av-canary
+      maxSurge: 1                     # pods a mais durante a atualização (número ou %)
+      maxUnavailable: 0               # pods que podem ficar indisponíveis
+      canaryMetadata:                 # rótulos/anotações só nos pods canary
+        labels:
+          role: canary
+      stableMetadata:                 # ...e só nos pods stable
+        labels:
+          role: stable
+      analysis:                       # análise em background durante os steps
+        templates:
+        - templateName: score-check
+        startingStep: 1
+        args:
+        - name: canary-hash
+          valueFrom:
+            podTemplateHashValue: Latest   # injeta o hash do ReplicaSet novo (Latest) ou do estável (Stable)
+      steps:
+      - setWeight: 25
+      - pause:
+          duration: 40s               # tempo para as 3 medições (3 x 10 s)
+      - setWeight: 50
+      - pause:
+          duration: 15s
+  template:
+    metadata:
+      labels:
+        app: av-canary
+    spec:
+      containers:
+      - name: rollouts-demo
+        image: argoproj/rollouts-demo:blue
+        ports:
+        - containerPort: 8080
+        resources:
+          requests: {cpu: 5m, memory: 32Mi}

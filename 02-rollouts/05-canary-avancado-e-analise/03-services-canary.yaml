@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: av-stable
+spec:
+  selector: {app: av-canary}
+  ports:
+  - port: 80
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: av-canary
+spec:
+  selector: {app: av-canary}
+  ports:
+  - port: 80
+    targetPort: 8080

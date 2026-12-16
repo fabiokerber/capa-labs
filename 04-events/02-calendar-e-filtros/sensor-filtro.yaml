@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: filtro-sensor
+spec:
+  template:
+    serviceAccountName: operate-workflow-sa
+  dependencies:
+  - name: deploy-prod
+    eventSourceName: webhook
+    eventName: example
+    filters:
+      data:
+      - path: body.env                 # campo do JSON do POST
+        type: string
+        value:
+        - "prod"                       # só passa se body.env == "prod"
+  triggers:
+  - template:
+      name: filtro-trigger
+      k8s:
+        operation: create
+        source:
+          resource:
+            apiVersion: argoproj.io/v1alpha1
+            kind: Workflow
+            metadata:
+              generateName: filtro-
+              namespace: argo
+            spec:
+              entrypoint: main
+              arguments:
+                parameters:
+                - name: message
+                  value: placeholder
+              templates:
+              - name: main
+                inputs:
+                  parameters:
+                  - name: message
+                container:
+                  image: busybox:1.36
+                  command: [echo]
+                  args: ["passou pelo filtro: {{inputs.parameters.message}}"]
+        parameters:
+        - src:
+            dependencyName: deploy-prod
+            dataKey: body.message
+          dest: spec.arguments.parameters.0.value

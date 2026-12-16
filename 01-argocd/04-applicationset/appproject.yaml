@@ -1,0 +1,15 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: lab-project
+  namespace: argocd
+spec:
+  description: Projeto do laboratório CAPA (restrito)
+  sourceRepos:
+  - REPO_URL_PLACEHOLDER
+  destinations:
+  - server: https://kubernetes.default.svc
+    namespace: appset-*
+  clusterResourceWhitelist:
+  - group: ""
+    kind: Namespace

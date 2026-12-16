@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: hello-envs
+  namespace: argocd
+spec:
+  generators:
+  - list:
+      elements:
+      - env: dev
+      - env: prod
+  template:
+    metadata:
+      name: 'appset-{{env}}'
+    spec:
+      project: lab-project
+      source:
+        repoURL: REPO_URL_PLACEHOLDER
+        targetRevision: HEAD
+        path: '01-argocd/03-helm-kustomize/kustomize/overlays/{{env}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'appset-{{env}}'
+      syncPolicy:
+        automated: {}
+        syncOptions:
+        - CreateNamespace=true

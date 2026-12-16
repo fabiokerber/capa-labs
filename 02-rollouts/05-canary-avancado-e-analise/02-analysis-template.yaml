@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: score-check
+spec:
+  args:
+  - name: canary-hash
+    value: "none"                     # valor padrão; o Rollout do canary sobrescreve com valueFrom
+  dryRun:                             # métricas em modo dry-run: rodam e aparecem, mas NÃO afetam o resultado
+  - metricName: sempre-falha
+  metrics:
+  - name: score
+    interval: 10s
+    count: 3
+    failureLimit: 0                   # nenhuma medição "Failed" tolerada
+    inconclusiveLimit: 0              # nenhuma medição "Inconclusive" tolerada
+    successCondition: result >= 0.95  # sucesso: valor >= 0.95
+    failureCondition: result < 0.5    # falha: valor < 0.5 (entre 0.5 e 0.95 = inconclusivo)
+    provider:
+      web:
+        url: http://metrics-fake/metric.json?hash={{args.canary-hash}}
+        jsonPath: "{$.ok}"
+  - name: sempre-falha
+    interval: 10s
+    count: 3
+    successCondition: result >= 2     # nunca é verdade com o JSON acima: serve para ver o dry-run
+    provider:
+      web:
+        url: http://metrics-fake/metric.json
+        jsonPath: "{$.ok}"

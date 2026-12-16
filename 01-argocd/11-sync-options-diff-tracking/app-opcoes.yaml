@@ -1,0 +1,50 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: opcoes
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: HEAD
+    path: 01-argocd/11-sync-options-diff-tracking/manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: opcoes
+  syncPolicy:
+    automated:
+      prune: true            # apaga o que saiu do Git
+      selfHeal: true         # desfaz alterações manuais no cluster
+      allowEmpty: false      # (padrão) recusa um sync automático que apagaria TUDO
+    managedNamespaceMetadata:   # rótulos/anotações no namespace criado (exige CreateNamespace=true)
+      labels:
+        estudo: capa
+      annotations:
+        origem: argocd
+    syncOptions:
+    - CreateNamespace=true
+    - PruneLast=true               # prune só depois dos demais recursos ficarem Healthy
+    - ServerSideApply=true         # aplica com server-side apply em vez de kubectl apply client-side
+    - ApplyOutOfSyncOnly=true      # aplica só o que está OutOfSync (menos chamadas à API)
+    - RespectIgnoreDifferences=true  # o ignoreDifferences vale TAMBÉM durante o sync
+    retry:
+      limit: 3
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 1m
+  ignoreDifferences:
+  - group: apps
+    kind: Deployment
+    name: opcoes-web
+    jsonPointers:                 # caminho JSON Pointer
+    - /spec/replicas
+  - group: apps
+    kind: Deployment
+    jqPathExpressions:            # expressão jq (mais flexível, alcança listas)
+    - '.spec.template.spec.containers[] | select(.name == "web") | .resources'
+  - group: apps
+    kind: Deployment
+    managedFieldsManagers:        # ignora campos escritos por este gerenciador (ex.: HPA/controller)
+    - kube-controller-manager

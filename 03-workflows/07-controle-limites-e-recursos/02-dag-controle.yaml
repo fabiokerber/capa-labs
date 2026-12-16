@@ -1,0 +1,77 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: dag-controle-
+  namespace: argo
+spec:
+  entrypoint: dag
+  templates:
+  - name: dag
+    dag:
+      failFast: false                 # padrão true: após uma falha o DAG PARA de agendar tarefas novas; false deixa continuar
+      tasks:
+      - name: check
+        template: sair
+        arguments:
+          parameters:
+          - {name: codigo, value: "3"}   # sai com código 3 => a tarefa FALHA
+      - name: depois-falha
+        depends: "check.Failed"          # roda se check falhou
+        template: eco
+        arguments:
+          parameters:
+          - {name: msg, value: "check falhou com exit code {{tasks.check.exitCode}}"}
+      - name: depois-sucesso
+        depends: "check.Succeeded"       # check falhou => esta tarefa fica Omitted
+        template: eco
+        arguments:
+          parameters:
+          - {name: msg, value: "nunca roda neste cenário"}
+      - name: ao-final
+        depends: "depois-falha.Succeeded && depois-sucesso.Omitted"   # resultados: .Succeeded .Failed .Errored .Skipped .Omitted .Daemoned
+        template: eco
+        arguments:
+          parameters:
+          - {name: msg, value: "cheguei ao final"}
+      - name: sequencia
+        template: eco
+        withSequence:                    # fan-out por contagem: item = 0..count-1 (ou start/end)
+          count: "3"
+        arguments:
+          parameters:
+          - {name: msg, value: "item {{item}}"}
+      - name: produz
+        template: gera-global
+      - name: consome
+        depends: "produz"
+        template: eco
+        arguments:
+          parameters:
+          - {name: msg, value: "global: {{workflow.outputs.parameters.resultado-global}}"}
+  - name: sair
+    inputs:
+      parameters:
+      - name: codigo
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["exit {{inputs.parameters.codigo}}"]
+  - name: eco
+    inputs:
+      parameters:
+      - name: msg
+    container:
+      image: busybox:1.36
+      command: [echo]
+      args: ["{{inputs.parameters.msg}}"]
+  - name: gera-global
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["echo -n valor-global > /tmp/r.txt"]
+    outputs:
+      parameters:
+      - name: resultado
+        valueFrom:
+          path: /tmp/r.txt
+        globalName: resultado-global     # publica o output no ESCOPO DO WORKFLOW: {{workflow.outputs.parameters.resultado-global}}

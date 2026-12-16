@@ -1,0 +1,56 @@
+# SÓ LEITURA (precisa de Istio com VirtualService/DestinationRule; não aplique na VM do lab).
+# Mostra os steps que só existem com trafficRouting.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: exemplo-istio
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: exemplo-istio
+  strategy:
+    canary:
+      stableService: exemplo-stable
+      canaryService: exemplo-canary
+      trafficRouting:
+        managedRoutes:                  # nomes das rotas que o Rollouts cria e remove
+        - name: rota-header
+        - name: rota-espelho
+        istio:
+          virtualService:
+            name: exemplo-vsvc
+            routes:
+            - primary
+      steps:
+      - setCanaryScale:                 # escala do canary SEM mudar o peso do tráfego (só com trafficRouting)
+          replicas: 2
+      - setHeaderRoute:                 # quem manda o header "version: 2" vai 100% para o canary
+          name: rota-header
+          match:
+          - headerName: version
+            headerValue:
+              exact: "2"
+      - pause: {}
+      - setMirrorRoute:                 # espelha 50% das requisições GET para o canary (sem devolver a resposta ao usuário)
+          name: rota-espelho
+          percentage: 50
+          match:
+          - method:
+              exact: GET
+      - pause:
+          duration: 1m
+      - setHeaderRoute:                 # sem "match": REMOVE a rota
+          name: rota-header
+      - setMirrorRoute:
+          name: rota-espelho
+      - setWeight: 50
+      - pause: {}
+  template:
+    metadata:
+      labels:
+        app: exemplo-istio
+    spec:
+      containers:
+      - name: app
+        image: argoproj/rollouts-demo:blue

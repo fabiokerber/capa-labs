@@ -1,0 +1,17 @@
+# AppProject = agrupa Applications e define o que elas podem usar (repos, clusters/namespaces, tipos de recurso).
+# Esta versão é PERMISSIVA para repos e recursos de cluster (como no exemplo do treinamento), mas restringe o destino.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: production
+  namespace: argocd
+spec:
+  description: Production applications
+  sourceRepos:
+  - '*'                          # qualquer repositório
+  destinations:
+  - namespace: production        # só pode implantar neste namespace
+    server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+  - group: '*'                   # pode criar qualquer recurso de escopo de cluster (permissivo demais para produção real)
+    kind: '*'

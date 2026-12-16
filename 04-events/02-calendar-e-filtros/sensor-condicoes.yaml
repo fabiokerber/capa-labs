@@ -1,0 +1,55 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: condicoes-sensor
+spec:
+  template:
+    serviceAccountName: operate-workflow-sa
+  dependencies:
+  - name: exampledep
+    eventSourceName: webhook
+    eventName: example
+  - name: approvedep
+    eventSourceName: webhook
+    eventName: approve
+  triggers:
+  - template:
+      conditions: "exampledep"                 # dispara só com o primeiro evento
+      name: solo-trigger
+      k8s:
+        operation: create
+        source:
+          resource:
+            apiVersion: argoproj.io/v1alpha1
+            kind: Workflow
+            metadata:
+              generateName: solo-
+              namespace: argo
+            spec:
+              entrypoint: main
+              templates:
+              - name: main
+                container:
+                  image: busybox:1.36
+                  command: [echo]
+                  args: ["trigger SOLO: chegou /example"]
+  - template:
+      conditions: "exampledep && approvedep"   # dispara quando AMBOS os eventos chegaram
+      name: aprovado-trigger
+      k8s:
+        operation: create
+        source:
+          resource:
+            apiVersion: argoproj.io/v1alpha1
+            kind: Workflow
+            metadata:
+              generateName: aprovado-
+              namespace: argo
+            spec:
+              entrypoint: main
+              templates:
+              - name: main
+                container:
+                  image: busybox:1.36
+                  command: [echo]
+                  args: ["trigger APROVADO: chegaram /example E /approve"]

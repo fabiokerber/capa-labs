@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: pulsar-json
+  namespace: argo-events
+spec:
+  template:
+    serviceAccountName: operate-workflow-sa
+  dependencies:
+  - name: json-dep
+    eventSourceName: pulsar
+    eventName: json
+  triggers:
+  - template:
+      name: workflow-trigger-json
+      k8s:
+        operation: create
+        source:
+          resource:
+            apiVersion: argoproj.io/v1alpha1
+            kind: Workflow
+            metadata:
+              generateName: pulsar-json-wf-
+              namespace: argo
+            spec:
+              entrypoint: print-message
+              arguments:
+                parameters:
+                - name: message
+                  value: hello world
+              templates:
+              - name: print-message
+                inputs:
+                  parameters:
+                  - name: message
+                container:
+                  image: busybox:1.36
+                  command: [echo]
+                  args: ["{{inputs.parameters.message}}"]
+        parameters:
+        - src:
+            dependencyName: json-dep
+            dataKey: body.message            # com jsonBody dá para navegar no JSON
+          dest: spec.arguments.parameters.0.value

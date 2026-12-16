@@ -1,0 +1,3 @@
+# Mesmo conteúdo de policy.csv, para testar OFFLINE com `argocd admin settings rbac`
+p, role:synconly, applications, sync, */*, allow
+g, developer, role:synconly

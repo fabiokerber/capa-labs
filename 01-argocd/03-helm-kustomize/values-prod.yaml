@@ -1,0 +1,3 @@
+# Arquivo de values mantido FORA do chart (usado pelo exemplo de múltiplas fontes)
+replicaCount: 2
+message: "values-prod.yaml via ref"

@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: pulsar
+  namespace: argo-events
+spec:
+  template:
+    serviceAccountName: operate-workflow-sa
+  dependencies:
+  - name: test-dep
+    eventSourceName: pulsar
+    eventName: example
+  triggers:
+  - template:
+      name: workflow-trigger
+      k8s:
+        operation: create
+        source:
+          resource:
+            apiVersion: argoproj.io/v1alpha1
+            kind: Workflow
+            metadata:
+              generateName: pulsar-wf-
+              namespace: argo
+            spec:
+              entrypoint: print-message
+              arguments:
+                parameters:
+                - name: message
+                  value: hello world          # sobrescrito pelo corpo do evento
+              templates:
+              - name: print-message
+                inputs:
+                  parameters:
+                  - name: message
+                container:
+                  image: busybox:1.36
+                  command: [echo]
+                  args: ["{{inputs.parameters.message}}"]
+        parameters:
+        - src:
+            dependencyName: test-dep
+            dataKey: body                     # sem jsonBody: texto em BASE64
+          dest: spec.arguments.parameters.0.value

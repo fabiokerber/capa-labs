@@ -1,0 +1,16 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: postsync-smoke
+  annotations:
+    argocd.argoproj.io/hook: PostSync                      # roda DEPOIS que tudo da fase Sync estiver Healthy
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: curl
+        image: curlimages/curl:8.10.1
+        command: ["sh", "-c", "curl -fsS -o /dev/null -w 'HTTP %{http_code}\\n' http://guestbook-ui/"]

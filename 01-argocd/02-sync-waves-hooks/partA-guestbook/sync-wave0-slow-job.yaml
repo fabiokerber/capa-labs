@@ -1,0 +1,17 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sync-wave0-slow
+  annotations:
+    argocd.argoproj.io/hook: Sync                          # hook da fase Sync: participa das waves
+    argocd.argoproj.io/sync-wave: "0"                      # mesma wave do Service; o Deployment (wave 1) espera por ele
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: sleep
+        image: busybox:1.36
+        command: ["sh", "-c", "echo 'wave 0: trabalho lento'; sleep 15; echo 'wave 0: pronto'"]

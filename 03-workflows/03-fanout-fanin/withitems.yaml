@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: withitems-
+  namespace: argo
+spec:
+  entrypoint: main
+  templates:
+  - name: main
+    steps:
+    - - name: processar
+        template: print
+        arguments:
+          parameters:
+          - name: fruta
+            value: "{{item}}"
+        withItems: [maçã, banana, laranja, uva]
+
+  - name: print
+    inputs:
+      parameters:
+      - name: fruta
+    container:
+      image: busybox:1.36
+      command: [echo]
+      args: ["processando {{inputs.parameters.fruta}}"]

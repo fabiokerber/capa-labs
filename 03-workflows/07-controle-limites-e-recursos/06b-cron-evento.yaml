@@ -1,0 +1,53 @@
+# CronWorkflow com fuso e scheduledTime + WorkflowTemplate + WorkflowEventBinding (aplique com kubectl apply)
+apiVersion: argoproj.io/v1alpha1
+kind: CronWorkflow
+metadata:
+  name: cron-fuso
+  namespace: argo
+spec:
+  schedules:
+  - "0 9 * * *"                       # 09:00 no fuso abaixo (sem calcular o deslocamento do UTC)
+  timezone: America/Sao_Paulo
+  suspend: true                       # só para estudo: não dispara sozinho (use: argo cron resume cron-fuso)
+  workflowSpec:
+    entrypoint: hora
+    templates:
+    - name: hora
+      container:
+        image: busybox:1.36
+        command: [echo]
+        args: ["agendado para {{workflow.scheduledTime}} no workflow {{workflow.name}}"]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: evento-wft
+  namespace: argo
+spec:
+  entrypoint: main
+  arguments:
+    parameters:
+    - name: message
+  templates:
+  - name: main
+    container:
+      image: busybox:1.36
+      command: [echo]
+      args: ["evento recebido: {{workflow.parameters.message}}"]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowEventBinding
+metadata:
+  name: evento-bind
+  namespace: argo
+spec:
+  event:
+    selector: payload.message != ""    # expressão avaliada contra o evento recebido em /api/v1/events/argo/...
+  submit:
+    workflowTemplateRef:
+      name: evento-wft
+    arguments:
+      parameters:
+      - name: message
+        valueFrom:
+          event: payload.message       # pega o campo do corpo JSON do evento

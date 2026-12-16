@@ -1,0 +1,11 @@
+# Ajustes globais do Argo CD em argocd-cm (lab 12). Aplicar com:
+#   kubectl -n argocd patch cm argocd-cm --type merge --patch-file argocd-cm-ajustes.patch.yaml
+data:
+  timeout.reconciliation: 60s        # de quanto em quanto tempo o controller consulta o Git (padrão: 3m)
+  resource.exclusions: |             # recursos que o Argo CD IGNORA por completo (performance/ruído)
+    - apiGroups:
+      - cilium.io
+      kinds:
+      - CiliumIdentity
+      clusters:
+      - "*"

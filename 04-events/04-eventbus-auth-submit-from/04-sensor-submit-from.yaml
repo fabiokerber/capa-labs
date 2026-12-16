@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: submit-from-sensor
+  namespace: argo-events
+spec:
+  eventBusName: prod-bus            # mesmo EventBus do EventSource
+  template:
+    serviceAccountName: operate-workflow-sa     # do lab 04.01 (precisa do 00-rbac-argo.yaml aplicado)
+  dependencies:
+  - name: dep-secure
+    eventSourceName: webhook-auth
+    eventName: secure
+  triggers:
+  - template:
+      name: submit-from-wft
+      argoWorkflow:
+        operation: submit-from      # cria o Workflow A PARTIR de um objeto existente, sem embutir o spec inteiro
+        source:
+          resource:
+            apiVersion: argoproj.io/v1alpha1
+            kind: WorkflowTemplate  # também aceita ClusterWorkflowTemplate e CronWorkflow
+            metadata:
+              name: submit-from-wft
+              namespace: argo

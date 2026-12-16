@@ -1,0 +1,27 @@
+# Memoization: se a mesma chave já foi executada (e não passou do maxAge), o passo é pulado e o resultado vem do cache.
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: memoize-
+  namespace: argo
+spec:
+  entrypoint: print-message
+  arguments:
+    parameters:
+    - name: message
+      value: "olá"
+  templates:
+  - name: print-message
+    inputs:
+      parameters:
+      - name: message
+    memoize:
+      key: "{{inputs.parameters.message}}"
+      maxAge: "10m"
+      cache:
+        configMap:
+          name: cache-lab              # ConfigMap criado/atualizado pelo controller (label workflows.argoproj.io/configmap-type: Cache)
+    container:
+      image: busybox:1.36
+      command: [sh, -c]
+      args: ["echo '{{inputs.parameters.message}}' ; date"]

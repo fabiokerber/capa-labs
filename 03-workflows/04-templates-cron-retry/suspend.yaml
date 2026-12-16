@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: suspend-
+  namespace: argo
+spec:
+  entrypoint: main
+  templates:
+  - name: main
+    steps:
+    - - name: preparar
+        template: msg
+        arguments:
+          parameters: [{name: texto, value: "preparando o deploy..."}]
+    - - name: aprovacao
+        template: esperar-aprovacao
+    - - name: publicar
+        template: msg
+        arguments:
+          parameters: [{name: texto, value: "aprovado! publicando."}]
+
+  - name: esperar-aprovacao
+    suspend: {}                        # sem duração: espera `argo resume`
+
+  - name: msg
+    inputs:
+      parameters:
+      - name: texto
+    container:
+      image: busybox:1.36
+      command: [echo]
+      args: ["{{inputs.parameters.texto}}"]

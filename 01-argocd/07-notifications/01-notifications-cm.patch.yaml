@@ -1,0 +1,51 @@
+# Configuração do Notifications (ConfigMap argocd-notifications-cm).
+# Aplicar com:
+#   kubectl -n argocd patch cm argocd-notifications-cm --type merge --patch-file 01-notifications-cm.patch.yaml
+data:
+  # CONTEXT: variáveis que qualquer template pode usar ({{.context.xxx}})
+  context: |
+    argocdUrl: https://192.168.56.105:30443
+    environmentName: staging
+    region: east
+
+  # SERVICE: PARA ONDE enviar. "lab-receiver" é o nome que usaremos na assinatura.
+  service.webhook.lab-receiver: |
+    url: http://receiver.notif-lab.svc:8080
+
+  # TEMPLATES: O QUE enviar
+  template.lab-context-demo: |
+    message: "Something happened in {{.context.environmentName}} in the {{.context.region}} data center!"
+    webhook:
+      lab-receiver:
+        method: POST
+        path: /context-demo
+        body: |
+          {"message": "Something happened in {{.context.environmentName}} in the {{.context.region}} data center!"}
+
+  template.lab-sync-succeeded: |
+    message: "Application {{.app.metadata.name}} sync is {{.app.status.sync.status}}."
+    webhook:
+      lab-receiver:
+        method: POST
+        path: /sync-succeeded
+        body: |
+          {"event":"sync-succeeded","app":"{{.app.metadata.name}}","sync":"{{.app.status.sync.status}}","health":"{{.app.status.health.status}}","revision":"{{.app.status.sync.revision}}","env":"{{.context.environmentName}}","link":"{{.context.argocdUrl}}/applications/{{.app.metadata.name}}"}
+
+  template.lab-sync-failed: |
+    message: "The sync operation of application {{.app.metadata.name}} has failed."
+    webhook:
+      lab-receiver:
+        method: POST
+        path: /sync-failed
+        body: |
+          {"event":"sync-failed","app":"{{.app.metadata.name}}","phase":"{{.app.status.operationState.phase}}","link":"{{.context.argocdUrl}}/applications/{{.app.metadata.name}}?operation=true"}
+
+  # TRIGGERS: QUANDO enviar (condição) e QUAL template usar
+  trigger.lab-on-sync-succeeded: |
+    - when: app.status.operationState != nil and app.status.operationState.phase in ['Succeeded']
+      send: [lab-sync-succeeded]
+      oncePer: app.status.operationState?.syncResult?.revision    # 1 vez por revisão (evita repetição)
+
+  trigger.lab-on-sync-failed: |
+    - when: app.status.operationState != nil and app.status.operationState.phase in ['Error', 'Failed']
+      send: [lab-sync-failed]

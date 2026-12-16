@@ -1,0 +1,3 @@
+# Método de rastreio dos recursos (padrão: annotation). Valores: label | annotation | annotation+label
+data:
+  application.resourceTrackingMethod: annotation+label

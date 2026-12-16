@@ -1,0 +1,82 @@
+# "Slack de mentira": recebe os POSTs do Argo CD Notifications e imprime no log.
+# Assim você vê a notificação sem criar conta em Slack, e-mail ou outro serviço.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: notif-lab
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: receiver-script
+  namespace: notif-lab
+data:
+  receiver.py: |
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class H(BaseHTTPRequestHandler):
+        def _ok(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(n).decode("utf-8", "replace")
+            print(f"RECEBIDO POST {self.path} -> {body}", flush=True)
+            self._ok()
+
+        def do_GET(self):
+            print(f"RECEBIDO GET {self.path}", flush=True)
+            self._ok()
+
+        def log_message(self, *a):
+            pass
+
+    print("receiver ouvindo na porta 8080", flush=True)
+    HTTPServer(("0.0.0.0", 8080), H).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: receiver
+  namespace: notif-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: receiver
+  template:
+    metadata:
+      labels:
+        app: receiver
+    spec:
+      containers:
+      - name: receiver
+        image: python:3.11-alpine
+        command: ["python", "-u", "/app/receiver.py"]
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - name: script
+          mountPath: /app
+        resources:
+          requests:
+            cpu: 5m
+            memory: 24Mi
+      volumes:
+      - name: script
+        configMap:
+          name: receiver-script
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: receiver
+  namespace: notif-lab
+spec:
+  selector:
+    app: receiver
+  ports:
+  - port: 8080
+    targetPort: 8080

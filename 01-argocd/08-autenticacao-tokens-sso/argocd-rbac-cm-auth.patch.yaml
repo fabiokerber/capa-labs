@@ -1,0 +1,14 @@
+# ATENÇÃO: este patch SUBSTITUI o policy.csv inteiro (merge patch troca o valor da chave).
+# Por isso já inclui as linhas do lab 05 (developer) e as novas.
+#   kubectl -n argocd patch cm argocd-rbac-cm --type merge --patch-file argocd-rbac-cm-auth.patch.yaml
+data:
+  policy.csv: |
+    # --- lab 05 ---
+    p, role:synconly, applications, sync, */*, allow
+    g, developer, role:synconly
+    # --- lab 08 ---
+    p, role:ci-sync, applications, get, auth-lab/auth-alvo, allow
+    p, role:ci-sync, applications, sync, auth-lab/auth-alvo, allow
+    g, ci-bot, role:ci-sync
+    g, ops, role:admin
+  policy.default: role:readonly

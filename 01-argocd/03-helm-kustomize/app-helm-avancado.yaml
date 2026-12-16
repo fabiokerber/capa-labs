@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: helm-avancado
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: HEAD
+    path: 01-argocd/03-helm-kustomize/helm-chart
+    helm:
+      releaseName: rel-avancado     # nome usado no template (.Release.Name); padrão = nome da Application
+      skipCrds: true                # não instala os CRDs da pasta crds/ do chart
+      valueFiles:
+      - values.yaml
+      fileParameters:               # define um parâmetro a partir do CONTEÚDO de um arquivo
+      - name: message
+        path: message.txt
+      parameters:
+      - name: replicaCount
+        value: "1"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: helm-avancado
+  syncPolicy:
+    syncOptions:
+    - CreateNamespace=true

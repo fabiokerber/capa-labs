@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rb-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rb-web
+  template:
+    metadata:
+      labels:
+        app: rb-web
+    spec:
+      containers:
+      - name: web
+        image: nginx:1.25-alpine      # passo 3: troque para nginx:1.26-alpine, commit e push
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: 5m
+            memory: 16Mi
