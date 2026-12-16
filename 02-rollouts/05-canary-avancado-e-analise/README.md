@@ -40,7 +40,7 @@ Leia o `04-rollout-canary.yaml`:
 ```bash
 kubectl argo rollouts set image av-canary rollouts-demo=argoproj/rollouts-demo:yellow -n rollouts-lab
 kubectl get analysisrun -n rollouts-lab
-kubectl describe analysisrun -n rollouts-lab | grep -iA3 "sempre-falha\|score"
+kubectl describe analysisrun -n rollouts-lab | grep -iE -A3 "sempre-falha|score"
 ```
 ✔ **Veja:** o AnalysisRun termina **Successful** apesar de `sempre-falha` falhar (dry-run), e o Rollout chega a 100%.
 

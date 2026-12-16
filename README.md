@@ -27,6 +27,8 @@ Ou abra a pasta no VS Code Remote-SSH (`File → Open Folder → /home/ops/capa-
 ## 2b. Simulados e estudo
 - `00-estudo/termos-e-pegadinhas.md` — pontos de atenção por domínio (mesmo conteúdo da aba "Pontos de atenção para a prova" do artefato).
 - `00-estudo/cobertura-simulados.md` — qual lab cobre cada tema cobrado nos simulados (regra: tudo o que cai nos simulados está em um lab).
+- `00-estudo/ambiente-e-validacao.md` — ambiente da VM (Alpine/BusyBox), o que foi validado e onde, o que ainda não foi testado.
+- `99-simulados-fontes/exam1..5.json` — fonte dos 5 simulados (a página publicada é o jeito normal de usar).
 
 ## 2c. Treinamento oficial LFS256
 `00-lfs256-treinamento/` guarda o ponto em que você está no curso, anotações e os blocos de código de cada lição, além do guia `exercicios-oficiais.md` com os 9 labs do PDF *Lab Exercises* e o lab equivalente aqui.
@@ -77,5 +79,5 @@ capa-labs/
 ├── 03-workflows/           01 fundamentos · 02 params/outputs · 03 fan-out/in · 04 templates/cron/retry · 05 artifacts · 06 ci/cd com steps · 07 controle, limites e recursos
 ├── 04-events/              01 webhook→workflow · 02 calendar/filtros/conditions · 03 pulsar · 04 eventbus/auth/submit-from
 ├── 05-integracao/          desenho do fluxo completo
-└── scripts/set-repo.sh
+└── scripts/                set-repo.sh · validar-alpine.sh (confere o Alpine, só leitura)
 ```
