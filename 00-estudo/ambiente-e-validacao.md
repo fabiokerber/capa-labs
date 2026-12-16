@@ -170,14 +170,14 @@ Tudo abaixo rodou no meu ambiente de trabalho (Ubuntu 24.04, comandos GNU), **n�
 | Testes de RBAC offline com `argocd admin settings rbac` (kubeconfig fictício) | resultados esperados nos labs 05 e 10 | A política `policy.csv` dá e nega o que o lab diz | O login e a UI reais |
 | Leitura do código-fonte dos projetos Argo (repositórios clonados) | campos, valores padrão e opções do CLI conferidos | Que o campo ou a flag existe naquela versão | O comportamento em execução |
 | Análise de sintaxe dos scripts `.sh` (`sh -n`, num sistema com dash) | sem erros | Sintaxe POSIX | Execução no Alpine |
-| `validar-alpine.sh` rodado no meu ambiente | roda do início ao fim e aponta o que falta | O script não quebra e os testes de comportamento fazem sentido | Nada sobre o Alpine: **não consegui um BusyBox para testar** |
+| `validar-alpine.sh` rodado **por você na VM Alpine** em 2026-12-16 | 51 ok, 0 falhas, 4 avisos | O sistema, as ferramentas e o comportamento dos comandos do BusyBox funcionam como os labs assumem (seção 7) | O comportamento dos labs no cluster |
 | Interface da página (Playwright) | sem erros de página | Que o artefato abre e navega | — |
 
 ## 4. O que ainda NÃO foi validado
 
 - **Nenhum lab foi executado num cluster por mim.** O que está nos READMEs como comportamento esperado vem da documentação ou do código, e os pontos mais incertos estão marcados nos próprios READMEs.
-- Nada rodou em BusyBox por mim: o ambiente onde trabalho não tem acesso aos servidores do Alpine nem um BusyBox para instalar.
-- A tag `apachepulsar/pulsar:3.3.3` (lab de Events) e as imagens de exemplo de terceiros.
+- Os componentes Workflows, Rollouts e Events ainda **não estão instalados** na VM (só o Argo CD): os labs deles precisam do `03-argo.sh` correspondente antes.
+- Que a imagem `apachepulsar/pulsar:3.3.3` **funciona** no lab de Events: só se confirmou que a tag existe no Docker Hub. As outras imagens de exemplo de terceiros também não foram verificadas.
 - O conector `mockCallback` do Dex (lab 08) e o formato do cabeçalho de `authSecret` no webhook.
 - Os scripts `00-preparacao` foram escritos para Alpine, mas eu não os executei nela.
 
@@ -193,28 +193,32 @@ Quando um passo divergir na VM, **a VM é a fonte da verdade**: me diga o que ap
 | `coreutils` e `findutils` | O `02-base.sh` instala as versões GNU de `ls`, `sort`, `find` e afins | O `find` da VM é o GNU. O pacote `grep` **não** está instalado (`apk info -e grep` não mostrou nada), então o `grep` é o do BusyBox |
 | Shell | Os scripts usam `#!/bin/sh` (ash do BusyBox). O `bash` também é instalado | Scripts escritos em POSIX |
 
-Varredura que fiz nos scripts e em todos os comandos dos READMEs: **só um** uso incompatível (o `grep --include` do `set-repo.sh`, já corrigido). Os demais comandos (`base64 -d`, `pkill -f`, `watch -n`, `free -h`, `grep -A` e `-i`) existem no BusyBox, mas não os rodei lá. É isso que o script da seção 7 confere.
+Varredura que fiz nos scripts e em todos os comandos dos READMEs: **só um** uso incompatível (o `grep --include` do `set-repo.sh`, já corrigido). Os demais comandos (`base64 -d`, `pkill -f`, `watch -n`, `free -h`, `grep -A` e `-i`) foram conferidos pelo script da seção 7, que você rodou na VM: todos passaram.
 
 ## 6. Atualizar o repositório com o `capa-labs-delta`
 
-O `capa-labs-delta.tar.gz` traz 4 ficheiros: esta página (`00-estudo/ambiente-e-validacao.md`), o `README.md` da raiz, o README do lab `02-rollouts/05-canary-avancado-e-analise` e o novo `scripts/validar-alpine.sh`. Ele **não** traz o `set-repo.sh`, que você já corrigiu. Na raiz do repositório, na VM:
+O `capa-labs-delta.tar.gz` traz 4 ficheiros: esta página (`00-estudo/ambiente-e-validacao.md`), o `README.md` da raiz, o README do lab `02-rollouts/05-canary-avancado-e-analise` e o novo `scripts/validar-alpine.sh`. Ele **não** traz o `set-repo.sh`, que você já corrigiu.
+
+O `.tar.gz` guarda os caminhos já relativos à raiz do repositório, então ele tem de ser extraído **para dentro** da pasta do repositório (a que tem a pasta `.git`), seja qual for a pasta onde o `.tar.gz` estiver. Por isso o comando usa `-C`. Na VM:
 
 ```sh
-# 1. identidade do autor (uma vez; troque pelo seu e-mail do GitHub)
-git config --global user.name "Fabio Kerber"
-git config --global user.email "seu-email"
+cd ~/vscode/lab-manifests/capa-labs-repo        # raiz do repositório
+git rev-parse --show-toplevel                   # deve mostrar esta mesma pasta; se der erro, você não está no repositório
 
-# 2. extrair o delta por cima do repositório
-tar xzf capa-labs-delta.tar.gz
+# identidade do autor (uma vez). Troque o e-mail pelo REAL, sem aspas de exemplo
+git config --global user.name "Fabio Kerber"
+git config --global user.email "o-seu-email@exemplo.com"
+
+# extrair o delta para dentro do repositório (ajuste o caminho do .tar.gz)
+tar xzf ../capa-labs-delta.tar.gz -C .
 git status --short          # deve listar exatamente os 4 ficheiros acima
 
-# 3. publicar
 git add -A
 git commit -m "pagina ambiente e validacao; validar-alpine.sh; grep -E no lab rollouts 05"
 git push
 ```
 
-Se o `git status` listar outros ficheiros, pare e me mostre a saída. O `capa-labs-delta.tar.gz` pode ser apagado depois do commit.
+Se o `git status` responder `not a git repository`, você não está na raiz do repositório. Se listar outros ficheiros, pare e veja o que foi extraído no lugar errado: `tar tzf ../capa-labs-delta.tar.gz` mostra os 4 caminhos que o `tar` cria, e só esses podem ser removidos do lugar errado. O `.tar.gz` pode ser apagado depois do commit.
 
 ## 7. Validar na sua VM Alpine
 
@@ -238,6 +242,8 @@ O que ele confere, por seção:
 9. A tag `apachepulsar/pulsar:3.3.3` no Docker Hub (precisa de internet).
 
 Como ler: `[OK]` passou, `[AVISO]` merece atenção mas pode ser normal (por exemplo, o Workflows ainda não instalado) e `[FALHOU]` precisa de ajuste. No fim há um resumo com as contagens.
+
+**Resultado de 2026-12-16 na sua VM:** 51 verificações ok, 0 falhas e 4 avisos. Os 4 avisos são esperados: o `argo-server` (NodePort 30746) e os CRDs `rollouts`, `workflows` e `eventsources` não existem porque só o Argo CD está instalado. O shell é o `ash` do BusyBox (`/bin/sh` aponta para `/bin/busybox`), o `grep` é o do BusyBox e a tag `apachepulsar/pulsar:3.3.3` existe no Docker Hub.
 
 **Precisa instalar mais alguma coisa no Alpine?** Pela varredura dos comandos dos labs, **não**: depois do `02-base.sh` e do `03-argo.sh` estão lá o `kubectl` (do K3s), `argocd`, `argo`, `kubectl-argo-rollouts`, `git`, `curl`, `jq`, `helm`, `docker` e `openssl`, e `base64`, `watch`, `pkill` e `free` vêm do BusyBox. O script acima mostra se algum falta de verdade. Opcionais: `doas apk add grep` para ter o `grep` GNU, e `openssh-client` só se quiser usar `ssh` de dentro da VM (os labs não precisam).
 
