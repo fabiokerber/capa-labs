@@ -4,6 +4,14 @@
 > **Tempo:** 40 min · **Memória extra:** ~120 MiB (3 pods + Jobs curl efêmeros).
 > **Status:** validado por sintaxe/schema; **não executado no cluster ainda**. A taxa exata de erros da imagem `bad-*` não está documentada aqui — o teste faz 20 requisições e falha em **qualquer** resposta diferente de 200.
 
+## Antes de começar
+```bash
+cd ~/vscode/lab-manifests/capa-labs-repo
+sh scripts/verificar.sh rollouts        # deve terminar com: PRONTO para seguir com o lab
+cd 02-rollouts/03-analysis-rollback
+```
+Se o resultado for `NAO PRONTO`, o script diz o que falta (inclusive qual `03-argo.sh` rodar). Os comandos deste lab assumem que você está na pasta do lab.
+
 ## Conceito
 - **AnalysisTemplate** = *receita* reutilizável (quais métricas, provider, intervalo, limites de falha).
 - **AnalysisRun** = *execução* concreta criada pelo Rollout a partir do template (um por rollout/step).
@@ -22,7 +30,9 @@ kubectl argo rollouts get rollout an-demo -n rollouts-lab -w
 kubectl argo rollouts set image an-demo -n rollouts-lab rollouts-demo=argoproj/rollouts-demo:green
 kubectl -n rollouts-lab get analysisrun -w
 ```
-**Observe:** [ ] aparece um `AnalysisRun` `Running` → `Successful`; [ ] o Rollout percorre os steps e termina `Healthy`.
+**Observe:**
+- [ ] aparece um `AnalysisRun` `Running` → `Successful`;
+- [ ] o Rollout percorre os steps e termina `Healthy`.
 
 ## Passo 3 — Versão RUIM (`bad-red`): deve abortar sozinha
 ```bash
